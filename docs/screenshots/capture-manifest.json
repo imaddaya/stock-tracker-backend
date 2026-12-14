@@ -1,0 +1,18 @@
+{
+  "capturedFrom": "a0e20469eb41dba0b04abb831dc5474ccbff19d9",
+  "data": "Synthetic demonstration data",
+  "screens": [
+    {
+      "file": "01-search.png",
+      "description": "Search suggestions using a synthetic market-data fixture."
+    },
+    {
+      "file": "02-portfolio.png",
+      "description": "Portfolio positions and browser-local purchase details."
+    },
+    {
+      "file": "03-history.png",
+      "description": "Historical charts rendered from synthetic quote data."
+    }
+  ]
+}

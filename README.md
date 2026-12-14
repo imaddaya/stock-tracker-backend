@@ -2,6 +2,26 @@
 
 FastAPI backend for the [stock tracker frontend](https://github.com/imaddaya/stock-tracker-frontend), providing authentication, portfolio membership, Alpha Vantage market data/caching and scheduled email summaries.
 
+## Explore the full application
+
+The paired Next.js frontend provides the interactive portfolio workflow. These captures use synthetic account and market data.
+
+![Stock Tracker screen tour](docs/screenshots/walkthrough.gif)
+
+1. **Search and save:** search a company or ticker and add it to the account's portfolio.
+
+![Search and add a stock](docs/screenshots/01-search.png)
+
+2. **Track positions:** open My Stocks, enter a quantity and purchase price, then inspect the calculated totals. Stock membership is stored by this API; position inputs are browser-local.
+
+![Example portfolio](docs/screenshots/02-portfolio.png)
+
+3. **Inspect history:** open Details for weekly and monthly charts, then use Profile to configure the market-data key and email reminder.
+
+![Stock history charts](docs/screenshots/03-history.png)
+
+[Frontend setup and complete walkthrough](https://github.com/imaddaya/stock-tracker-frontend#readme)
+
 ## Storage boundaries
 
 PostgreSQL stores users, encrypted API keys, saved symbols, market caches and reminder records. Share quantities and purchase prices are browser-local frontend data; this API does not synchronize them across devices.
