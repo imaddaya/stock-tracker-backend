@@ -87,6 +87,7 @@ def make_user(db):
         db.commit()
         db.refresh(user)
         headers = {
+            "X-Portfolio-Owner-Id": str(user.id),
             "Authorization": f"Bearer {create_access_token(user.email, user.hashed_password)}"
         }
         return user, headers

@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from cruds import users as user_crud
 from database import get_db
-from dependencies import get_current_user_email
+from dependencies import get_current_user_email, require_portfolio_owner
 from models import (
     PortfoliosTable,
     StockDataCache,
@@ -960,7 +960,7 @@ def remove_stock_from_portfolio(
     symbol: str,
     db: Session = Depends(get_db),
     current_user_email: str = Depends(
-        get_current_user_email
+        require_portfolio_owner
     ),
 ):
     user = (

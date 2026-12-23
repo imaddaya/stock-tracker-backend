@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from database import get_db
-from dependencies import get_current_user_email
+from dependencies import get_current_user_email, require_portfolio_owner
 from models import PortfolioTransaction, PortfoliosTable, UsersTable
 
 router = APIRouter(prefix="/portfolio", tags=["positions"])
@@ -66,7 +66,7 @@ def transactions(symbol: str, db: Session = Depends(get_db), email: str = Depend
 
 
 @router.post("/transactions/{symbol}", status_code=201)
-def record_trade(symbol: str, data: TradeInput, db: Session = Depends(get_db), email: str = Depends(get_current_user_email)):
+def record_trade(symbol: str, data: TradeInput, db: Session = Depends(get_db), email: str = Depends(require_portfolio_owner)):
     # Lock the owner first so concurrent trades/removals cannot oversell a position.
     user = owner(db, email)
     symbol = symbol.upper()

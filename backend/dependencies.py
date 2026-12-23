@@ -1,4 +1,4 @@
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
@@ -66,3 +66,13 @@ def get_current_user_email(
         )
 
     return user.email
+
+def require_portfolio_owner(
+    expected_owner_id: int = Header(..., alias="X-Portfolio-Owner-Id", ge=1),
+    email: str = Depends(get_current_user_email),
+    db: Session = Depends(get_db),
+) -> str:
+    owner_id = db.query(UsersTable.id).filter(UsersTable.email == email).scalar()
+    if owner_id != expected_owner_id:
+        raise HTTPException(409, "Account changed. Reload My Stocks before making changes.")
+    return email

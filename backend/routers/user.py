@@ -185,6 +185,7 @@ def get_profile(
         )
 
     return {
+        "id": user.id,
         "email": user.email,
         "alpha_vantage_api_key_masked": (
             masked_api_key
