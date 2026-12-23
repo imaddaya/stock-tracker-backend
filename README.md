@@ -12,7 +12,7 @@ The paired Next.js frontend provides the interactive portfolio workflow. These c
 
 ![Search and add a stock](docs/screenshots/01-search.png)
 
-2. **Track positions:** open My Stocks, enter a quantity and purchase price, then inspect the calculated totals. Stock membership is stored by this API; position inputs are browser-local.
+2. **Track positions:** open My Stocks, enter a quantity and purchase price, then inspect the calculated totals. Membership, decimal buy/sell records and position inputs are stored by this API.
 
 ![Example portfolio](docs/screenshots/02-portfolio.png)
 
@@ -24,7 +24,7 @@ The paired Next.js frontend provides the interactive portfolio workflow. These c
 
 ## Storage boundaries
 
-PostgreSQL stores users, encrypted API keys, saved symbols, market caches and reminder records. Share quantities and purchase prices are browser-local frontend data; this API does not synchronize them across devices.
+PostgreSQL stores users, encrypted API keys, saved symbols, market caches and reminder records. Share quantities and weighted average purchase prices are derived from immutable decimal buy/sell records in PostgreSQL and synchronize with the account across browsers.
 
 ## Configure
 
@@ -119,3 +119,14 @@ JWT encoding/verification uses PyJWT with an explicit algorithm and required exp
 ## Limits
 
 Alpha Vantage quotas and provider availability apply. GET requests do not verify email or delete an account; those actions require POST confirmation. This is a local portfolio application; public deployment requires its own HTTPS, credential management, abuse controls and operations review.
+
+
+## Positions and transaction history
+
+`GET /portfolio/positions` returns the authenticated account's remaining quantities and weighted average purchase price. `GET /portfolio/transactions/{symbol}` returns that account's newest-first trade history. `POST /portfolio/transactions/{symbol}` accepts `side` (`buy` or `sell`), positive decimal `quantity`/`price` (up to six decimal places), and a UUID `request_id`.
+
+Record an opening Buy to establish a position, then further buys/sells. The same request ID replays the original trade; reusing it for different values returns 409. PostgreSQL serializes changes per account so concurrent sells cannot oversell. Stock removal refuses a positive position and retains trade history after a zero position is removed. Account deletion still removes all account data.
+
+Run `python init_db.py` to create the additive transaction table in an existing configured PostgreSQL database. Back up valued data first. The change adds a table and does not infer trades from browser-only holdings. Review old browser inputs and record opening buys in the frontend; previous local inputs remain in that browser.
+
+Verification on 23 December 2026: **29 PostgreSQL tests passed**, covering existing market/account behavior plus trade replay, owner isolation, validation, average cost and concurrent oversell prevention. The frontend's actual browser check passed Buy/Sell, reload/history and a second browser context using cached synthetic quotes and no live email/market calls. See the [frontend evidence](https://github.com/imaddaya/stock-tracker-frontend#account-backed-positions). Default SQLite tests skip the PostgreSQL-specific row-lock check. Trade history currently has no pagination; this is a small portfolio demonstration, not a high-volume trading system.

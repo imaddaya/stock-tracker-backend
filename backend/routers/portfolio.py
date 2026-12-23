@@ -969,7 +969,7 @@ def remove_stock_from_portfolio(
             UsersTable.email
             == current_user_email
         )
-        .first()
+        .with_for_update().first()
     )
 
     if not user:
@@ -977,6 +977,11 @@ def remove_stock_from_portfolio(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="User not found",
         )
+
+    from routers.positions import history, position
+    from decimal import Decimal
+    if Decimal(position(history(db, user.id, symbol.upper()))["quantity"]) > 0:
+        raise HTTPException(409, "Sell remaining shares before removing this stock")
 
     normalized_symbol = symbol.upper()
 

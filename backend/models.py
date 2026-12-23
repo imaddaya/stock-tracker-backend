@@ -1,4 +1,5 @@
 from datetime import date, datetime
+from decimal import Decimal
 from typing import Optional
 
 from sqlalchemy import (
@@ -8,6 +9,8 @@ from sqlalchemy import (
     Float,
     ForeignKey,
     Integer,
+    Numeric,
+    CheckConstraint,
     String,
     UniqueConstraint,
     func,
@@ -294,3 +297,19 @@ class EmailReminderDelivery(Base):
         "UsersTable",
         back_populates="email_reminder_deliveries",
     )
+
+class PortfolioTransaction(Base):
+    __tablename__ = "portfolio_transactions"
+    __table_args__ = (
+        CheckConstraint("quantity > 0 AND price > 0", name="ck_trade_positive"),
+        CheckConstraint("side IN ('buy', 'sell')", name="ck_trade_side"),
+        UniqueConstraint("user_id", "request_id", name="uq_trade_request"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users_table.id", ondelete="CASCADE"), index=True)
+    stock_symbol: Mapped[str] = mapped_column(ForeignKey("stocks_table.stock_symbol"), index=True)
+    side: Mapped[str] = mapped_column(String(4))
+    quantity: Mapped[Decimal] = mapped_column(Numeric(20, 6))
+    price: Mapped[Decimal] = mapped_column(Numeric(20, 6))
+    request_id: Mapped[str] = mapped_column(String(36))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

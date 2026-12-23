@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import get_settings
-from routers import auth, email, portfolio, stock_search, user
+from routers import auth, email, portfolio, stock_search, user, positions
 
 
 settings = get_settings()
@@ -29,6 +29,7 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(email.router)
 app.include_router(portfolio.router)
+app.include_router(positions.router)
 app.include_router(stock_search.router)
 app.include_router(user.router)
 
