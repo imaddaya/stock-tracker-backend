@@ -68,7 +68,8 @@ def test_postgres_concurrent_sales_cannot_oversell(client, db, make_user):
 def test_mutations_require_the_displayed_owner_precondition(client, db, make_user):
     first, a = make_user()
     second, b = make_user("second@example.com")
-    db.add(StocksTable(stock_symbol="SHARED", stock_company_name="Synthetic shared symbol"))
+    db.add_all([StocksTable(stock_symbol="SHARED", stock_company_name="Synthetic shared symbol"),
+                StocksTable(stock_symbol="NEW", stock_company_name="Synthetic new symbol")])
     db.commit()
     for headers in (a, b):
         assert client.post("/portfolio/add", headers=headers, json={"stock_symbol": "SHARED"}).status_code == 201
@@ -76,7 +77,10 @@ def test_mutations_require_the_displayed_owner_precondition(client, db, make_use
     trade = {"side": "buy", "quantity": "1", "price": "10", "request_id": str(uuid4())}
     assert client.post("/portfolio/transactions/SHARED", headers=changed_session, json=trade).status_code == 409
     assert client.delete("/portfolio/remove/SHARED", headers=changed_session).status_code == 409
+    assert client.post("/portfolio/add", headers=changed_session, json={"stock_symbol": "NEW"}).status_code == 409
     missing_precondition = {"Authorization": b["Authorization"]}
     assert client.post("/portfolio/transactions/SHARED", headers=missing_precondition, json=trade).status_code == 422
+    assert client.post("/portfolio/add", headers=missing_precondition, json={"stock_symbol": "NEW"}).status_code == 422
+    assert set(client.get("/portfolio/positions", headers=b).json()) == {"SHARED"}
     assert client.get("/portfolio/positions", headers=b).json()["SHARED"]["quantity"] == "0"
     assert second.id != first.id

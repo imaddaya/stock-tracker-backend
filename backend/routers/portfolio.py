@@ -848,7 +848,7 @@ def add_stock_to_portfolio(
     ticker: StockSymbol,
     db: Session = Depends(get_db),
     current_user_email: str = Depends(
-        get_current_user_email
+        require_portfolio_owner
     ),
 ):
     user = (

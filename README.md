@@ -28,7 +28,7 @@ PostgreSQL stores users, encrypted API keys, saved symbols, market caches and re
 
 ## Configure
 
-Use Python 3.12 (CI), PostgreSQL 15 and optionally Docker Compose. Application code requires Python 3.10+.
+Use Python 3.12 (matching CI and the pinned Docker runtime), PostgreSQL 15 and optionally Docker Compose. This release requires Python 3.12 or newer.
 
 ```bash
 git clone https://github.com/imaddaya/stock-tracker-backend.git
@@ -131,4 +131,6 @@ Run `python init_db.py` to create the additive transaction table in an existing 
 
 Verification on 23 December 2026: **29 PostgreSQL tests passed**, covering existing market/account behavior plus trade replay, owner isolation, validation, average cost and concurrent oversell prevention. The frontend's actual browser check passed Buy/Sell, reload/history and a second browser context using cached synthetic quotes and no live email/market calls. See the [frontend evidence](https://github.com/imaddaya/stock-tracker-frontend#account-backed-positions). Default SQLite tests skip the PostgreSQL-specific row-lock check. Trade history currently has no pagination; this is a small portfolio demonstration, not a high-volume trading system.
 
-Mutation clients must send `X-Portfolio-Owner-Id` with the owner ID from `GET /user/profile` when recording a trade or removing a saved symbol. A changed authenticated account returns 409; a missing precondition returns 422. The UI freezes its displayed session and refuses mutations after another tab changes the token.
+Mutation clients must send `X-Portfolio-Owner-Id` with the owner ID from `GET /user/profile` when adding a symbol, recording a trade or removing a saved symbol. A changed authenticated account returns 409; a missing precondition returns 422. The UI freezes its displayed session and refuses mutations after another tab changes the token.
+
+Fresh release checks, container versions and operating limits are recorded in [verification](docs/VERIFICATION-UPGRADES.md).

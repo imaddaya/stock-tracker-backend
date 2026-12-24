@@ -3,7 +3,7 @@ name = "stock-tracker-backend"
 version = "1.0.0"
 description = "FastAPI backend for a stock portfolio tracker with authentication, market data, caching, and scheduled email summaries."
 authors = [{ name = "Imad Daya" }]
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 dependencies = [
     "bcrypt>=4.3.0",
     "cryptography>=45.0.0",
